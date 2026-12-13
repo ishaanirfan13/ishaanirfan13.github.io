@@ -26,8 +26,10 @@
       font-family: "DM Sans", sans-serif;
       color: var(--ink);
       background:
+        radial-gradient(circle at 8% 20%, rgba(194,139,84,.08) 0 4px, transparent 5px),
+        radial-gradient(circle at 92% 76%, rgba(166,77,96,.07) 0 4px, transparent 5px),
         linear-gradient(135deg, rgba(47,107,84,.035) 25%, transparent 25%) 0 0 / 28px 28px,
-        var(--bg);
+        #f4f1e8;
     }
     button { font: inherit; }
     .app {
@@ -78,6 +80,22 @@
       box-shadow: inset 3px 0 #b6d0bd;
     }
     .rail-button svg { width: 21px; height: 21px; fill: currentColor; }
+    .garland {
+      position: fixed;
+      z-index: 4;
+      top: 0;
+      left: 78px;
+      right: 0;
+      height: 18px;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 10px 2px, #d99368 0 5px, #e6ad6d 5px 7px, transparent 7.5px),
+        radial-gradient(ellipse at 28px 2px, #e1b15b 0 5px, #d99257 5px 7px, transparent 7.5px),
+        radial-gradient(ellipse at 46px 2px, #72a081 0 5px, #94b59a 5px 7px, transparent 7.5px);
+      background-size: 56px 18px;
+      background-repeat: repeat-x;
+      filter: drop-shadow(0 4px 3px rgba(121,82,49,.08));
+    }
     .workspace {
       min-width: 0;
       height: 100vh;
@@ -116,6 +134,22 @@
       width: 70px;
       height: 1px;
       background: linear-gradient(90deg, transparent, #d7b38a, transparent);
+    }
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 78px;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: linear-gradient(90deg,
+        transparent 0 3%,
+        #c98b54 3% 3.5%,
+        transparent 3.5% 7%,
+        #e1ae67 7% 7.6%,
+        transparent 7.6% 12%);
+      background-size: 56px 4px;
+      opacity: .45;
     }
     .title-block h1 {
       margin: 0;
@@ -217,6 +251,7 @@
     }
     .queue-column {
       min-width: 0;
+      position: relative;
       display: flex;
       flex-direction: column;
       border: 1px solid #dfcfc2;
@@ -232,6 +267,29 @@
       background:
         linear-gradient(rgba(255,255,255,.94), rgba(255,255,255,.94)),
         repeating-linear-gradient(45deg, #f8fcf9 0 10px, #edf4ef 10px 20px);
+    }
+    .queue-column::before,
+    .queue-column::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      width: 42px;
+      height: 42px;
+      pointer-events: none;
+      border-color: rgba(202,154,103,.42);
+      border-style: solid;
+    }
+    .queue-column::before {
+      left: 8px;
+      bottom: 8px;
+      border-width: 0 0 1px 1px;
+      border-radius: 0 0 0 22px;
+    }
+    .queue-column::after {
+      right: 8px;
+      bottom: 8px;
+      border-width: 0 1px 1px 0;
+      border-radius: 0 0 22px 0;
     }
     .column-head {
       height: 64px;
@@ -524,6 +582,7 @@
 </head>
 <body>
   <div class="app">
+    <div class="garland" aria-hidden="true"></div>
     <aside class="rail">
       <div class="rail-logo">M</div>
       <nav class="rail-nav" aria-label="Main">
