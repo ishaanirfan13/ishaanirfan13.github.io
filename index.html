@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mehndi Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f5f1;
+      --panel: #ffffff;
+      --ink: #20251f;
+      --muted: #7d8479;
+      --line: #e5e8e1;
+      --green: #2f6b54;
+      --green-2: #e8f0eb;
+      --amber: #c99449;
+      --rose: #a64d60;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(47,107,84,.035) 25%, transparent 25%) 0 0 / 28px 28px,
+        var(--bg);
+    }
+    button { font: inherit; }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr);
+    }
+    .rail {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 10px;
+      background: #1f332b;
+      color: white;
+    }
+    .rail-logo {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: #f1eee4;
+      color: #1f332b;
+      font: 800 20px "Manrope", sans-serif;
+    }
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 46px;
+    }
+    .rail-button {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      color: #abbab2;
+      cursor: pointer;
+    }
+    .rail-button.active {
+      background: rgba(255,255,255,.12);
+      color: white;
+      box-shadow: inset 3px 0 #b6d0bd;
+    }
+    .rail-button svg { width: 21px; height: 21px; fill: currentColor; }
+    .workspace {
+      min-width: 0;
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 76px minmax(0, 1fr);
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(14px);
+      position: relative;
+      overflow: hidden;
+    }
+    .topbar::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 78px;
+      height: 8px;
+      background:
+        radial-gradient(circle at 8px 5px, #d99368 0 3px, transparent 3.5px),
+        radial-gradient(circle at 16px 5px, #e6b85e 0 3px, transparent 3.5px),
+        radial-gradient(circle at 24px 5px, #73a884 0 3px, transparent 3.5px);
+      background-size: 26px 8px;
+      background-repeat: repeat-x;
+      opacity: .85;
+    }
+    .topbar::after {
+      content: "";
+      position: absolute;
+      right: 220px;
+      bottom: 8px;
+      width: 70px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #d7b38a, transparent);
+    }
+    .title-block h1 {
+      margin: 0;
+      font: 800 20px "Manrope", sans-serif;
+      letter-spacing: -.02em;
+    }
+    .title-block p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .live-pill {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 13px;
+      border: 1px solid #dce8df;
+      border-radius: 11px;
+      background: #f7faf8;
+      color: #526158;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #65a77f;
+      box-shadow: 0 0 0 4px #dceae1;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #dcae7b;
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .content {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(430px, 1fr) 390px;
+      gap: 18px;
+      padding: 18px;
+    }
+    .queue {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 12px;
+    }
+    .queue-head {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border: 1px solid #e2d3c5;
+      border-radius: 16px;
+      background:
+        linear-gradient(90deg, rgba(255,248,237,.7), transparent 20%, transparent 80%, rgba(255,248,237,.7)),
+        var(--panel);
+      position: relative;
+    }
+    .queue-head::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      width: 28px;
+      height: 9px;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, transparent 44%, #d3a969 45% 55%, transparent 56%);
+      opacity: .85;
+    }
+    .queue-head strong { font: 800 15px "Manrope", sans-serif; }
+    .queue-stats { display: flex; gap: 8px; }
+    .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #f5f6f3;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stat b { color: var(--ink); font-size: 13px; }
+    .queues {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .queue-column {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #dfcfc2;
+      border-radius: 18px;
+      background:
+        linear-gradient(rgba(255,255,255,.94), rgba(255,255,255,.94)),
+        repeating-linear-gradient(45deg, #fff9f7 0 10px, #f7eee8 10px 20px);
+      overflow: hidden;
+      box-shadow: inset 0 0 0 5px rgba(255,255,255,.72);
+    }
+    .queue-column.adult {
+      border-color: #cbd9cf;
+      background:
+        linear-gradient(rgba(255,255,255,.94), rgba(255,255,255,.94)),
+        repeating-linear-gradient(45deg, #f8fcf9 0 10px, #edf4ef 10px 20px);
+    }
+    .column-head {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .category {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 800 15px "Manrope", sans-serif;
+    }
+    .category-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #edf3ef;
+      color: var(--green);
+    }
+    .kids .category-icon { background: #f4edf0; color: var(--rose); }
+    .column-count {
+      min-width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #f1f3ef;
+      color: #697066;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .queue-list {
+      min-height: 0;
+      flex: 1;
+      display: grid;
+      align-content: start;
+      grid-template-columns: repeat(3, minmax(76px, 1fr));
+      gap: 8px;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .queue-token {
+      position: relative;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #dccabb;
+      border-radius: 13px;
+      background:
+        radial-gradient(circle at 50% 0, rgba(255,255,255,.95), transparent 70%),
+        #fffaf7;
+      box-shadow: 0 4px 12px rgba(112,82,66,.05);
+    }
+    .queue-token.current {
+      border: 2px solid var(--green);
+      background: #eef5f0;
+      box-shadow: 0 8px 18px rgba(47,107,84,.09);
+    }
+    .kids .queue-token.current {
+      border-color: var(--rose);
+      background: #f7f0f2;
+      box-shadow: 0 8px 18px rgba(166,77,96,.09);
+    }
+    .queue-token::before,
+    .queue-token::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: #dac59e;
+      border-style: solid;
+      opacity: .72;
+    }
+    .queue-token::before {
+      left: 6px;
+      bottom: 6px;
+      border-width: 0 0 1px 1px;
+      border-radius: 0 0 0 8px;
+    }
+    .queue-token::after {
+      right: 6px;
+      top: 6px;
+      border-width: 1px 1px 0 0;
+      border-radius: 0 8px 0 0;
+    }
+    .token-state {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    .kids .token-state { color: var(--rose); }
+    .queue-token strong {
+      font: 800 30px "Manrope", sans-serif;
+      letter-spacing: -.05em;
+    }
+    .queue-token span {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .empty {
+      grid-column: 1 / -1;
+      min-height: 200px;
+      display: grid;
+      place-items: center;
+      color: #a7aca3;
+      font-size: 12px;
+    }
+    .composer {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      border: 1px solid #e1d2c3;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 100% 0, rgba(231,201,169,.16), transparent 9rem),
+        var(--panel);
+      overflow: hidden;
+    }
+    .composer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .composer-head strong { font: 800 15px "Manrope", sans-serif; }
+    .mode-switch {
+      display: flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: #f1f3ef;
+    }
+    .mode {
+      height: 32px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #858c81;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mode.active {
+      background: white;
+      color: var(--ink);
+      box-shadow: 0 3px 8px rgba(42,52,45,.08);
+    }
+    .picker {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px;
+    }
+    .range-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .range-label b { color: var(--ink); }
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    .token-button {
+      aspect-ratio: 1.08;
+      min-width: 0;
+      border: 1px solid #e4e7e1;
+      border-radius: 10px;
+      background: #fafbf9;
+      color: #555d53;
+      font: 800 14px "Manrope", sans-serif;
+      cursor: pointer;
+      transition: .12s ease;
+    }
+    .token-button:hover { border-color: #aebcb1; transform: translateY(-1px); }
+    .token-button.selected {
+      border-color: var(--rose);
+      background: var(--rose);
+      color: white;
+      box-shadow: 0 7px 14px rgba(166,77,96,.16);
+    }
+    .adult .token-button.selected {
+      border-color: var(--green);
+      background: var(--green);
+      box-shadow: 0 7px 14px rgba(47,107,84,.16);
+    }
+    .composer-actions {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .undo-button,
+    .call-button {
+      height: 52px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .undo-button { background: #eef0ec; color: #6f756d; }
+    .call-button {
+      background: var(--ink);
+      color: white;
+      box-shadow: 0 8px 16px rgba(32,37,31,.12);
+    }
+    .call-button:active { transform: translateY(1px); }
+
+    @media (max-width: 980px) {
+      .content { grid-template-columns: minmax(360px, 1fr) 330px; }
+      .queue-list { grid-template-columns: repeat(2, minmax(76px,1fr)); }
+    }
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      .rail {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: 8px;
+        height: 64px;
+        flex-direction: row;
+        justify-content: center;
+        padding: 8px;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(31,51,43,.24);
+      }
+      .rail-logo { display: none; }
+      .rail-nav { flex-direction: row; margin: 0; }
+      .rail-button.active { box-shadow: inset 0 -3px #b6d0bd; }
+      .workspace { height: auto; min-height: 100dvh; grid-template-rows: 68px auto; }
+      .topbar { height: 68px; padding: 0 14px; }
+      .title-block h1 { font-size: 17px; }
+      .title-block p { font-size: 10px; }
+      .live-pill { width: 38px; padding: 0; justify-content: center; }
+      .live-pill span:last-child { display: none; }
+      .avatar { display: none; }
+      .content {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 8px 82px;
+      }
+      .queue { gap: 8px; }
+      .queue-head { height: 48px; border-radius: 13px; }
+      .stat:first-child { display: none; }
+      .queues { min-height: 270px; }
+      .queue-column { min-height: 270px; border-radius: 14px; }
+      .column-head { height: 52px; padding: 0 10px; }
+      .category { gap: 7px; font-size: 12px; }
+      .category-icon { width: 28px; height: 28px; border-radius: 8px; }
+      .queue-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        padding: 7px;
+      }
+      .queue-token { min-height: 82px; border-radius: 10px; }
+      .queue-token strong { font-size: 24px; }
+      .token-state { top: 6px; left: 6px; }
+      .composer {
+        min-height: 430px;
+        border-radius: 14px;
+      }
+      .composer-head { height: 54px; }
+      .picker { min-height: 320px; }
+      .token-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="rail-logo">M</div>
+      <nav class="rail-nav" aria-label="Main">
+        <button class="rail-button active" title="Live queue" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg>
+        </button>
+        <button class="rail-button" title="History" type="button">
+          <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 1 0 8.42 12H19.2A7 7 0 1 1 18 8.66V12h-2V6h6v2h-2.16A8.97 8.97 0 0 0 13 3Zm-1 5h2v5l4 2-1 1.73-5-2.5V8Z"/></svg>
+        </button>
+        <button class="rail-button" title="Settings" type="button">
+          <svg viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.65.07-.98s-.03-.66-.07-.98l2.11-1.65-2-3.46-2.49 1a7.3 7.3 0 0 0-1.69-.98L15 3.27h-4l-.36 2.66c-.61.25-1.17.58-1.69.98l-2.49-1-2 3.46 2.11 1.65c-.04.32-.08.66-.08.98s.04.66.08.98l-2.11 1.65 2 3.46 2.49-1c.52.4 1.08.73 1.69.98l.36 2.66h4l.36-2.66a7.3 7.3 0 0 0 1.69-.98l2.49 1 2-3.46-2.11-1.65ZM13 15.5A3.5 3.5 0 1 1 13 8a3.5 3.5 0 0 1 0 7.5Z"/></svg>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="title-block">
+          <h1>Mehndi Night Desk</h1>
+          <p>Saturday, 13 December · Live floor display</p>
+        </div>
+        <div class="top-actions">
+          <div class="live-pill"><span class="live-dot"></span><span>Display connected</span></div>
+          <div class="avatar">SN</div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="queue">
+          <div class="queue-head">
+            <strong>Now calling</strong>
+            <div class="queue-stats">
+              <div class="stat"><b id="totalCount">3</b> active</div>
+              <div class="stat"><b id="servedCount">18</b> served</div>
+            </div>
+          </div>
+
+          <div class="queues">
+            <article class="queue-column kids">
+              <div class="column-head">
+                <div class="category"><span class="category-icon">K</span>Kids</div>
+                <span class="column-count" id="kidsCount">1</span>
+              </div>
+              <div class="queue-list" id="kidsList"></div>
+            </article>
+
+            <article class="queue-column adult">
+              <div class="column-head">
+                <div class="category"><span class="category-icon">A</span>Adults</div>
+                <span class="column-count" id="adultCount">2</span>
+              </div>
+              <div class="queue-list" id="adultList"></div>
+            </article>
+          </div>
+        </section>
+
+        <aside class="composer">
+          <div class="composer-head">
+            <strong>Call a token</strong>
+            <div class="mode-switch">
+              <button class="mode active" type="button" data-mode="kids">Kids</button>
+              <button class="mode" type="button" data-mode="adult">Adults</button>
+            </div>
+          </div>
+          <div class="picker" id="picker">
+            <div class="range-label"><span>Available numbers</span><b id="rangeLabel">01–30</b></div>
+            <div class="token-grid" id="tokenGrid"></div>
+          </div>
+          <div class="composer-actions">
+            <button class="undo-button" id="undoButton" type="button" title="Undo">↶</button>
+            <button class="call-button" id="callButton" type="button">Call token 3</button>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      mode: "kids",
+      selected: 3,
+      queues: {
+        kids: [3],
+        adult: [67, 69]
+      },
+      history: []
+    };
+
+    const grid = document.querySelector("#tokenGrid");
+    const callButton = document.querySelector("#callButton");
+    const rangeLabel = document.querySelector("#rangeLabel");
+
+    function renderGrid() {
+      grid.innerHTML = "";
+      const start = state.mode === "kids" ? 1 : 61;
+      const end = state.mode === "kids" ? 30 : 90;
+      rangeLabel.textContent = `${String(start).padStart(2,"0")}–${end}`;
+      document.querySelector("#picker").className = "picker " + (state.mode === "adult" ? "adult" : "");
+
+      for (let number = start; number <= end; number++) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "token-button";
+        if (number === state.selected) button.classList.add("selected");
+        button.textContent = number;
+        button.addEventListener("click", () => {
+          state.selected = number;
+          callButton.textContent = `Call token ${number}`;
+          renderGrid();
+        });
+        grid.appendChild(button);
+      }
+    }
+
+    function renderQueues() {
+      ["kids", "adult"].forEach((mode) => {
+        const list = document.querySelector(mode === "kids" ? "#kidsList" : "#adultList");
+        list.innerHTML = "";
+        state.queues[mode].forEach((number, index) => {
+          const card = document.createElement("div");
+          card.className = "queue-token" + (index === 0 ? " current" : "");
+          card.innerHTML = `<small class="token-state">${index === 0 ? "Calling" : "Waiting"}</small><strong>${number}</strong><span>${index === 0 ? "Front desk" : "Queue " + (index + 1)}</span>`;
+          list.appendChild(card);
+        });
+      });
+      document.querySelector("#kidsCount").textContent = state.queues.kids.length;
+      document.querySelector("#adultCount").textContent = state.queues.adult.length;
+      document.querySelector("#totalCount").textContent = state.queues.kids.length + state.queues.adult.length;
+    }
+
+    document.querySelectorAll(".mode").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".mode").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        state.mode = button.dataset.mode;
+        state.selected = state.mode === "kids" ? 1 : 61;
+        callButton.textContent = `Call token ${state.selected}`;
+        renderGrid();
+      });
+    });
+
+    callButton.addEventListener("click", () => {
+      if (!state.queues[state.mode].includes(state.selected)) {
+        state.history.push({ mode: state.mode, number: state.selected });
+        state.queues[state.mode].unshift(state.selected);
+        renderQueues();
+        document.querySelector("#servedCount").textContent =
+          Number(document.querySelector("#servedCount").textContent) + 1;
+      }
+    });
+
+    document.querySelector("#undoButton").addEventListener("click", () => {
+      const last = state.history.pop();
+      if (!last) return;
+      state.queues[last.mode] = state.queues[last.mode].filter((number) => number !== last.number);
+      renderQueues();
+      const served = document.querySelector("#servedCount");
+      served.textContent = Math.max(0, Number(served.textContent) - 1);
+    });
+
+    renderGrid();
+    renderQueues();
+  </script>
+</body>
+</html>
