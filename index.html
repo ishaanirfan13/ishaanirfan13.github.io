@@ -19,6 +19,12 @@
       --amber: #c99449;
       --rose: #a64d60;
     }
+    .queue-column.seniors {
+      border-color: #ddcfb1;
+      background:
+        linear-gradient(rgba(255,255,255,.94), rgba(255,255,255,.94)),
+        repeating-linear-gradient(45deg, #fcfaf5 0 10px, #f3eddf 10px 20px);
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -31,11 +37,22 @@
         linear-gradient(135deg, rgba(47,107,84,.035) 25%, transparent 25%) 0 0 / 28px 28px,
         #f4f1e8;
     }
+    .display-group.seniors {
+      border-color: #d3bb8c;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(255,255,255,.96), transparent 65%),
+        rgba(251,249,242,.90);
+    }
     button { font: inherit; }
     .app {
       min-height: 100vh;
       display: grid;
       grid-template-columns: 78px minmax(0, 1fr);
+    }
+    .display-group.seniors .display-number {
+      border-color: #d8bd78;
+      background: linear-gradient(145deg, #ad884f, #74572e);
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.12), 0 8px 0 #604727, 0 15px 28px rgba(91,70,42,.18);
     }
     .rail {
       position: relative;
@@ -246,7 +263,7 @@
     .queues {
       min-height: 0;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
     .queue-column {
@@ -262,7 +279,7 @@
       overflow: hidden;
       box-shadow: inset 0 0 0 5px rgba(255,255,255,.72);
     }
-    .queue-column.adult {
+    .queue-column.adults {
       border-color: #cbd9cf;
       background:
         linear-gradient(rgba(255,255,255,.94), rgba(255,255,255,.94)),
@@ -315,6 +332,7 @@
       color: var(--green);
     }
     .kids .category-icon { background: #f4edf0; color: var(--rose); }
+    .seniors .category-icon { background: #f4efe4; color: #94703b; }
     .column-count {
       min-width: 28px;
       height: 28px;
@@ -331,7 +349,7 @@
       flex: 1;
       display: grid;
       align-content: start;
-      grid-template-columns: repeat(3, minmax(76px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       padding: 12px;
       overflow-y: auto;
@@ -360,6 +378,11 @@
       border-color: var(--rose);
       background: #f7f0f2;
       box-shadow: 0 8px 18px rgba(166,77,96,.09);
+    }
+    .seniors .queue-token.current {
+      border-color: #aa854d;
+      background: #faf5e9;
+      box-shadow: 0 8px 18px rgba(145,111,59,.10);
     }
     .queue-token::before,
     .queue-token::after {
@@ -394,6 +417,7 @@
       color: var(--green);
     }
     .kids .token-state { color: var(--rose); }
+    .seniors .token-state { color: #94703b; }
     .queue-token strong {
       font: 800 30px "Manrope", sans-serif;
       letter-spacing: -.05em;
@@ -459,7 +483,8 @@
       color: var(--rose);
       font-weight: 800;
     }
-    .history-row.adult .history-icon { background: #edf3ef; color: var(--green); }
+    .history-row.adults .history-icon { background: #edf3ef; color: var(--green); }
+    .history-row.seniors .history-icon { background: #f4efe4; color: #94703b; }
     .history-row strong { display: block; font-size: 13px; }
     .history-row span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
     .history-row time { color: var(--muted); font-size: 11px; }
@@ -546,6 +571,244 @@
       font-size: 12px;
     }
     .view-notice[hidden] { display: none; }
+    .display-link {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 12px;
+      border: 1px solid #d5c1a8;
+      border-radius: 11px;
+      background: #fffaf1;
+      color: #70512f;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .display-link:hover { background: #f7eedf; }
+    .display-screen {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: clamp(20px, 4vh, 42px);
+      overflow: auto;
+      padding: clamp(24px, 5vh, 54px) clamp(20px, 7vw, 100px);
+      color: #423a34;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(244,215,164,.34), transparent 34rem),
+        radial-gradient(circle at 5% 50%, rgba(201,139,84,.10), transparent 16rem),
+        radial-gradient(circle at 95% 70%, rgba(47,107,84,.08), transparent 20rem),
+        #fbf7ef;
+    }
+    .display-screen[hidden] { display: none; }
+    .display-screen::before {
+      content: "";
+      position: fixed;
+      inset: 13px;
+      z-index: -1;
+      border: 1px solid rgba(187,143,93,.35);
+      border-radius: 26px;
+      pointer-events: none;
+    }
+    .display-garland {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 34px;
+      background:
+        radial-gradient(ellipse at 12px 0, #d98b4e 0 7px, transparent 7.5px),
+        radial-gradient(ellipse at 28px 0, #edc46f 0 7px, transparent 7.5px),
+        radial-gradient(ellipse at 44px 0, #6e9a73 0 7px, transparent 7.5px),
+        radial-gradient(ellipse at 60px 0, #b95d57 0 7px, transparent 7.5px);
+      background-size: 72px 22px;
+      background-repeat: repeat-x;
+      filter: drop-shadow(0 5px 3px rgba(109,75,43,.12));
+    }
+    .display-header {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      min-height: 138px;
+      padding-top: 12px;
+      text-align: center;
+    }
+    .display-kicker {
+      margin: 0 0 8px;
+      color: #a97a40;
+      font-size: clamp(10px, 1.4vw, 14px);
+      font-weight: 800;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    .display-header h1 {
+      margin: 0;
+      color: #573d35;
+      font: 800 clamp(30px, 5vw, 58px) "Manrope", sans-serif;
+      letter-spacing: -.045em;
+    }
+    .display-header p {
+      margin: 8px 0 0;
+      color: #897b70;
+      font-size: clamp(13px, 1.8vw, 18px);
+    }
+    .display-ornament {
+      margin-top: 12px;
+      color: #c69658;
+      font-size: 17px;
+      letter-spacing: .35em;
+    }
+    .display-live {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid #dce8df;
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      color: #526158;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .display-live .live-dot { width: 7px; height: 7px; }
+    .display-groups {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+      gap: clamp(14px, 3vw, 34px);
+    }
+    .display-group {
+      position: relative;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      justify-items: center;
+      padding: clamp(20px, 4vh, 38px) clamp(14px, 3vw, 30px);
+      border: 2px solid #d9a1ae;
+      border-radius: 34px 34px 24px 24px;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(255,255,255,.96), transparent 65%),
+        rgba(255,250,250,.84);
+      box-shadow: inset 0 0 0 8px rgba(255,255,255,.65), 0 15px 40px rgba(116,78,56,.07);
+    }
+    .display-group.adults {
+      border-color: #9dc1af;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(255,255,255,.96), transparent 65%),
+        rgba(246,251,247,.88);
+    }
+    .display-group::before,
+    .display-group::after {
+      content: "✿";
+      position: absolute;
+      color: rgba(190,145,91,.58);
+      font-size: 20px;
+    }
+    .display-group::before { left: 15px; bottom: 12px; }
+    .display-group::after { right: 15px; bottom: 12px; }
+    .display-group h2 {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0;
+      color: #a94465;
+      font: 800 clamp(25px, 4vw, 48px) "Manrope", sans-serif;
+    }
+    .display-group.adults h2 { color: #28775c; }
+    .display-group.seniors h2 { color: #896733; }
+    .display-count {
+      min-width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      padding: 0 8px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      font: 700 14px "DM Sans", sans-serif;
+    }
+    .display-instruction {
+      margin: 9px 0 22px;
+      color: #877970;
+      font-size: clamp(12px, 1.5vw, 16px);
+      font-weight: 600;
+      text-align: center;
+    }
+    .display-numbers {
+      width: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+      align-content: center;
+      justify-items: center;
+      gap: clamp(8px, 1.8vw, 18px);
+      overflow-y: auto;
+    }
+    .display-number {
+      width: 100%;
+      min-width: 0;
+      min-height: clamp(58px, 9vh, 92px);
+      display: grid;
+      place-items: center;
+      padding: 8px 18px;
+      border: 3px solid #e8c15d;
+      border-radius: 20px;
+      color: white;
+      background: linear-gradient(145deg, #bd5977, #8e3150);
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.12), 0 8px 0 #77334a, 0 15px 28px rgba(98,45,57,.2);
+      font: 800 clamp(28px, 4.2vw, 52px) "Manrope", sans-serif;
+    }
+    .display-group.adults .display-number {
+      border-color: #d7b85c;
+      background: linear-gradient(145deg, #378566, #155b46);
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.12), 0 8px 0 #184837, 0 15px 28px rgba(35,91,67,.18);
+    }
+    .display-empty {
+      align-self: center;
+      color: #a39487;
+      font-size: clamp(15px, 2vw, 22px);
+      text-align: center;
+    }
+    @media (max-width: 760px) {
+      .display-screen {
+        gap: 14px;
+        padding: 38px 14px 18px;
+      }
+      .display-screen::before { inset: 6px; border-radius: 18px; }
+      .display-header { min-height: 120px; padding-top: 20px; }
+      .display-live { top: 0; right: 2px; padding: 6px 9px; font-size: 9px; }
+      .display-groups { grid-template-columns: 1fr; gap: 12px; }
+      .display-group { min-height: 245px; padding: 18px 12px; border-radius: 24px 24px 18px 18px; }
+      .display-group h2 { font-size: 28px; }
+      .display-count { min-width: 27px; height: 27px; font-size: 12px; }
+      .display-instruction { margin: 6px 0 10px; }
+      .display-number {
+        width: 100%;
+        min-width: 0;
+        min-height: 72px;
+        border-radius: 15px;
+        font-size: 38px;
+      }
+    }
+    @media (max-width: 760px) and (orientation: landscape) {
+      .display-screen { grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding-top: 25px; }
+      .display-header { min-height: 86px; padding-top: 12px; }
+      .display-header h1 { font-size: 28px; }
+      .display-header p { margin-top: 3px; font-size: 11px; }
+      .display-kicker { margin-bottom: 3px; font-size: 9px; }
+      .display-ornament { margin-top: 3px; font-size: 12px; }
+      .display-groups { grid-template-columns: 1fr 1fr; }
+      .display-group { min-height: 0; padding: 10px; }
+      .display-number { min-width: 0; min-height: 54px; font-size: 27px; }
+      .display-instruction { font-size: 10px; }
+    }
     .composer {
       min-width: 0;
       display: grid;
@@ -632,10 +895,16 @@
       color: white;
       box-shadow: 0 7px 14px rgba(166,77,96,.16);
     }
-    .adult .token-button.selected {
+    .adults .token-button.selected {
       border-color: var(--green);
       background: var(--green);
       box-shadow: 0 7px 14px rgba(47,107,84,.16);
+    }
+    .seniors .token-button.selected {
+      border-color: #94703b;
+      background: #94703b;
+      color: white;
+      box-shadow: 0 7px 14px rgba(145,111,59,.16);
     }
     .composer-actions {
       display: grid;
@@ -664,7 +933,7 @@
 
     @media (max-width: 980px) {
       .content { grid-template-columns: minmax(360px, 1fr) 330px; }
-      .queue-list { grid-template-columns: repeat(2, minmax(76px,1fr)); }
+      .queue-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
     }
     @media (max-width: 760px) {
       .app { grid-template-columns: 1fr; }
@@ -702,16 +971,13 @@
       .stat:first-child { display: none; }
       .queues { min-height: 270px; }
       .queue-column { min-height: 270px; border-radius: 14px; }
-      .column-head { height: 52px; padding: 0 10px; }
-      .category { gap: 7px; font-size: 12px; }
-      .category-icon { width: 28px; height: 28px; border-radius: 8px; }
-      .queue-list {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-        padding: 7px;
-      }
+      .column-head { height: 52px; padding: 0 6px; }
+      .category { gap: 4px; font-size: 10px; }
+      .category-icon { width: 24px; height: 24px; border-radius: 7px; }
+      .column-count { min-width: 24px; height: 24px; }
+      .queue-list { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px; padding: 5px; }
       .queue-token { min-height: 82px; border-radius: 10px; }
-      .queue-token strong { font-size: 24px; }
+      .queue-token strong { font-size: clamp(13px, 3.8vw, 22px); }
       .token-state { top: 6px; left: 6px; }
       .composer {
         min-height: 430px;
@@ -752,7 +1018,8 @@
           <p id="pageSubtitle">Saturday, 13 December · Live floor display</p>
         </div>
         <div class="top-actions">
-          <div class="live-pill"><span class="live-dot"></span><span>Display connected</span></div>
+          <div class="live-pill"><span class="live-dot"></span><span>No sync between screens</span></div>
+          <a class="display-link" href="?display=1" target="_blank" rel="noopener">Open TV display ↗</a>
           <div class="avatar">SN</div>
         </div>
       </header>
@@ -763,7 +1030,7 @@
           <div class="queue-head">
             <strong>Now calling</strong>
             <div class="queue-stats">
-              <div class="stat"><b id="totalCount">3</b> active</div>
+              <div class="stat"><b id="totalCount">8</b> active</div>
               <div class="stat"><b id="servedCount">18</b> served</div>
             </div>
           </div>
@@ -772,17 +1039,25 @@
             <article class="queue-column kids">
               <div class="column-head">
                 <div class="category"><span class="category-icon">K</span>Kids</div>
-                <span class="column-count" id="kidsCount">1</span>
+                <span class="column-count" id="kidsCount">3</span>
               </div>
               <div class="queue-list" id="kidsList"></div>
             </article>
 
-            <article class="queue-column adult">
+            <article class="queue-column adults">
               <div class="column-head">
                 <div class="category"><span class="category-icon">A</span>Adults</div>
-                <span class="column-count" id="adultCount">2</span>
+                <span class="column-count" id="adultsCount">2</span>
               </div>
-              <div class="queue-list" id="adultList"></div>
+              <div class="queue-list" id="adultsList"></div>
+            </article>
+
+            <article class="queue-column seniors">
+              <div class="column-head">
+                <div class="category"><span class="category-icon">S</span>Seniors</div>
+                <span class="column-count" id="seniorsCount">3</span>
+              </div>
+              <div class="queue-list" id="seniorsList"></div>
             </article>
           </div>
         </section>
@@ -792,11 +1067,12 @@
             <strong>Call a token</strong>
             <div class="mode-switch">
               <button class="mode active" type="button" data-mode="kids">Kids</button>
-              <button class="mode" type="button" data-mode="adult">Adults</button>
+              <button class="mode" type="button" data-mode="adults">Adults</button>
+              <button class="mode" type="button" data-mode="seniors">Seniors</button>
             </div>
           </div>
           <div class="picker" id="picker">
-            <div class="range-label"><span>Available numbers</span><b id="rangeLabel">01–30</b></div>
+            <div class="range-label"><span>Available tokens</span><b id="rangeLabel">K1–K50</b></div>
             <div class="token-grid" id="tokenGrid"></div>
           </div>
           <div class="composer-actions">
@@ -814,7 +1090,7 @@
 
         <section class="section-view" data-page="settings" hidden>
           <h2 class="section-heading">Display settings</h2>
-          <p class="section-description">Personalize the event desk and manage the live queue.</p>
+          <p class="section-description">Personalize the event desk. The TV display is a separate, static screen; calls here do not update it.</p>
           <div class="settings-list">
             <div class="setting-card">
               <div>
@@ -850,19 +1126,58 @@
     </div>
   </div>
 
+  <main class="display-screen" id="displayScreen" hidden>
+    <div class="display-garland" aria-hidden="true"></div>
+    <header class="display-header">
+      <div class="display-live"><span class="live-dot"></span>Static display · no sync</div>
+      <p class="display-kicker">A joyful celebration</p>
+      <h1 id="displayTitle">Mehndi Night</h1>
+      <p id="displaySubtitle">Please come to the front desk when your token is called</p>
+      <div class="display-ornament" aria-hidden="true">✦ · ✿ · ✦</div>
+    </header>
+    <div class="display-groups">
+      <section class="display-group kids">
+        <h2>Kids <span class="display-count" id="displayKidsCount">0</span></h2>
+        <p class="display-instruction">Please come to the front desk</p>
+        <div class="display-numbers" id="displayKidsNumbers"></div>
+      </section>
+      <section class="display-group adults">
+        <h2>Adults <span class="display-count" id="displayAdultsCount">0</span></h2>
+        <p class="display-instruction">Please come to the front desk</p>
+        <div class="display-numbers" id="displayAdultsNumbers"></div>
+      </section>
+      <section class="display-group seniors">
+        <h2>Seniors <span class="display-count" id="displaySeniorsCount">0</span></h2>
+        <p class="display-instruction">Please come to the front desk</p>
+        <div class="display-numbers" id="displaySeniorsNumbers"></div>
+      </section>
+    </div>
+  </main>
+
   <script>
+    const displayMode = new URLSearchParams(window.location.search).has("display");
     const state = {
       mode: "kids",
-      selected: 3,
+      selected: 1,
       page: "live",
       showWaiting: true,
       queues: {
-        kids: [3],
-        adult: [67, 69]
+        kids: [5, 9, 50],
+        adults: [9, 45],
+        seniors: [5, 7, 15]
       },
       history: [],
-      calls: []
+      calls: [],
+      served: 18,
+      eventName: "Mehndi Night Desk",
+      subtitle: "Saturday, 13 December · Live floor display"
     };
+    const GROUPS = [
+      { key: "kids", label: "Kids", prefix: "K", list: "#kidsList", count: "#kidsCount", displayList: "#displayKidsNumbers", displayCount: "#displayKidsCount" },
+      { key: "adults", label: "Adults", prefix: "A", list: "#adultsList", count: "#adultsCount", displayList: "#displayAdultsNumbers", displayCount: "#displayAdultsCount" },
+      { key: "seniors", label: "Seniors", prefix: "S", list: "#seniorsList", count: "#seniorsCount", displayList: "#displaySeniorsNumbers", displayCount: "#displaySeniorsCount" }
+    ];
+    const tokenLabel = (mode, number) => `${GROUPS.find((group) => group.key === mode).prefix}${number}`;
 
     const grid = document.querySelector("#tokenGrid");
     const callButton = document.querySelector("#callButton");
@@ -871,10 +1186,37 @@
     const pageSubtitle = document.querySelector("#pageSubtitle");
     const servedCount = document.querySelector("#servedCount");
     const viewTitles = {
-      live: ["Mehndi Night Desk", "Saturday, 13 December · Live floor display"],
+      live: [state.eventName, state.subtitle],
       history: ["Call history", "Mehndi Night · Session activity"],
       settings: ["Display settings", "Mehndi Night · Customize your desk"]
     };
+
+    function renderDisplay() {
+      document.querySelector("#displayTitle").textContent =
+        state.eventName.replace(/\s+Desk$/i, "");
+      document.querySelector("#displaySubtitle").textContent = state.subtitle;
+      GROUPS.forEach((group) => {
+        const numbers = document.querySelector(group.displayList);
+        const tokens = state.showWaiting
+          ? state.queues[group.key]
+          : state.queues[group.key].slice(0, 1);
+        numbers.replaceChildren();
+        document.querySelector(group.displayCount).textContent = tokens.length;
+        if (tokens.length === 0) {
+          const empty = document.createElement("span");
+          empty.className = "display-empty";
+          empty.textContent = "No tokens yet";
+          numbers.appendChild(empty);
+          return;
+        }
+        tokens.forEach((number) => {
+          const token = document.createElement("span");
+          token.className = "display-number";
+          token.textContent = tokenLabel(group.key, number);
+          numbers.appendChild(token);
+        });
+      });
+    }
 
     function showView(name) {
       state.page = name;
@@ -886,7 +1228,7 @@
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
       });
-      pageTitle.textContent = viewTitles[name][0];
+      pageTitle.textContent = name === "live" ? state.eventName : viewTitles[name][0];
       pageSubtitle.textContent = viewTitles[name][1];
     }
 
@@ -903,11 +1245,12 @@
 
       state.calls.forEach((call) => {
         const row = document.createElement("div");
+        const group = GROUPS.find((item) => item.key === call.mode);
         row.className = `history-row ${call.mode}`;
         const time = document.createElement("time");
         time.dateTime = call.calledAt.toISOString();
         time.textContent = call.calledAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-        row.innerHTML = `<span class="history-icon">${call.mode === "kids" ? "K" : "A"}</span><div><strong>Token ${call.number} called</strong><span>${call.mode === "kids" ? "Kids" : "Adults"} · Front desk</span></div>`;
+        row.innerHTML = `<span class="history-icon">${group.prefix}</span><div><strong>Token ${tokenLabel(call.mode, call.number)} called</strong><span>${group.label} · Front desk</span></div>`;
         row.appendChild(time);
         historyList.appendChild(row);
       });
@@ -915,17 +1258,18 @@
 
     function renderGrid() {
       grid.innerHTML = "";
-      const start = state.mode === "kids" ? 1 : 61;
-      const end = state.mode === "kids" ? 30 : 90;
-      rangeLabel.textContent = `${String(start).padStart(2,"0")}–${end}`;
-      document.querySelector("#picker").className = "picker " + (state.mode === "adult" ? "adult" : "");
+      const group = GROUPS.find((item) => item.key === state.mode);
+      const start = 1;
+      const end = 50;
+      rangeLabel.textContent = `${group.prefix}1–${group.prefix}${end}`;
+      document.querySelector("#picker").className = `picker ${state.mode}`;
 
       for (let number = start; number <= end; number++) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "token-button";
         if (number === state.selected) button.classList.add("selected");
-        button.textContent = number;
+        button.textContent = tokenLabel(state.mode, number);
         const alreadyCalled = state.queues[state.mode].includes(number);
         button.disabled = alreadyCalled;
         if (alreadyCalled) button.title = "This token is already in the queue";
@@ -941,19 +1285,20 @@
 
     function updateCallButton() {
       const alreadyCalled = state.queues[state.mode].includes(state.selected);
-      callButton.textContent = alreadyCalled ? `Token ${state.selected} is in queue` : `Call token ${state.selected}`;
+      const label = tokenLabel(state.mode, state.selected);
+      callButton.textContent = alreadyCalled ? `Token ${label} is in queue` : `Call ${label}`;
       callButton.disabled = alreadyCalled;
     }
 
     function renderQueues() {
-      ["kids", "adult"].forEach((mode) => {
-        const list = document.querySelector(mode === "kids" ? "#kidsList" : "#adultList");
+      GROUPS.forEach((group) => {
+        const list = document.querySelector(group.list);
         list.replaceChildren();
-        const visibleTokens = state.showWaiting ? state.queues[mode] : state.queues[mode].slice(0, 1);
+        const visibleTokens = state.showWaiting ? state.queues[group.key] : state.queues[group.key].slice(0, 1);
         visibleTokens.forEach((number, index) => {
           const card = document.createElement("div");
           card.className = "queue-token" + (index === 0 ? " current" : "");
-          card.innerHTML = `<small class="token-state">${index === 0 ? "Calling" : "Waiting"}</small><strong>${number}</strong><span>${index === 0 ? "Front desk" : "Queue " + (index + 1)}</span>`;
+          card.innerHTML = `<small class="token-state">${index === 0 ? "Calling" : "Waiting"}</small><strong>${tokenLabel(group.key, number)}</strong><span>${index === 0 ? "Front desk" : "Queue " + (index + 1)}</span>`;
           list.appendChild(card);
         });
         if (visibleTokens.length === 0) {
@@ -963,9 +1308,12 @@
           list.appendChild(empty);
         }
       });
-      document.querySelector("#kidsCount").textContent = state.queues.kids.length;
-      document.querySelector("#adultCount").textContent = state.queues.adult.length;
-      document.querySelector("#totalCount").textContent = state.queues.kids.length + state.queues.adult.length;
+      GROUPS.forEach((group) => {
+        document.querySelector(group.count).textContent = state.queues[group.key].length;
+      });
+      document.querySelector("#totalCount").textContent =
+        GROUPS.reduce((total, group) => total + state.queues[group.key].length, 0);
+      servedCount.textContent = state.served;
       document.querySelector("#undoButton").disabled = state.history.length === 0;
       document.querySelector("#undoButton").title = state.history.length ? "Undo last call" : "Nothing to undo";
     }
@@ -979,7 +1327,7 @@
         document.querySelectorAll(".mode").forEach((item) => item.classList.remove("active"));
         button.classList.add("active");
         state.mode = button.dataset.mode;
-        state.selected = state.mode === "kids" ? 1 : 61;
+        state.selected = 1;
         renderGrid();
       });
     });
@@ -990,9 +1338,9 @@
         state.history.push(call);
         state.calls.unshift(call);
         state.queues[state.mode].unshift(state.selected);
+        state.served += 1;
         renderQueues();
         renderHistory();
-        servedCount.textContent = Number(servedCount.textContent) + 1;
         renderGrid();
       }
     });
@@ -1001,22 +1349,29 @@
       const last = state.history.pop();
       if (!last) return;
       state.queues[last.mode] = state.queues[last.mode].filter((number) => number !== last.number);
-      state.calls = state.calls.filter((call) => call !== last);
+      const lastKey = `${last.mode}:${last.number}:${new Date(last.calledAt).getTime()}`;
+      state.calls = state.calls.filter((call) =>
+        `${call.mode}:${call.number}:${new Date(call.calledAt).getTime()}` !== lastKey
+      );
+      state.served = Math.max(0, state.served - 1);
       renderQueues();
       renderHistory();
-      servedCount.textContent = Math.max(0, Number(servedCount.textContent) - 1);
       renderGrid();
+      renderDisplay();
     });
 
     document.querySelector("#eventName").addEventListener("input", (event) => {
-      const name = event.target.value.trim() || "Mehndi Night Desk";
-      viewTitles.live[0] = name;
-      if (state.page === "live") pageTitle.textContent = name;
+      state.eventName = event.target.value.trim() || "Mehndi Night Desk";
+      viewTitles.live[0] = state.eventName;
+      if (state.page === "live") pageTitle.textContent = state.eventName;
+      renderDisplay();
     });
 
     document.querySelector("#eventSubtitle").addEventListener("input", (event) => {
-      viewTitles.live[1] = event.target.value.trim() || "Mehndi Night · Live floor display";
+      state.subtitle = event.target.value.trim() || "Saturday, 13 December · Live floor display";
+      viewTitles.live[1] = state.subtitle;
       if (state.page === "live") pageSubtitle.textContent = viewTitles.live[1];
+      renderDisplay();
     });
 
     document.querySelector("#showWaiting").addEventListener("change", (event) => {
@@ -1027,18 +1382,30 @@
     document.querySelector("#resetQueue").addEventListener("click", () => {
       if (!window.confirm("Clear all active tokens and call history for this session?")) return;
       state.queues.kids = [];
-      state.queues.adult = [];
+      state.queues.adults = [];
+      state.queues.seniors = [];
       state.history = [];
       state.calls = [];
-      servedCount.textContent = "0";
+      state.served = 0;
       renderQueues();
       renderHistory();
       renderGrid();
+      renderDisplay();
     });
 
+    document.querySelector(".app").hidden = displayMode;
+    document.querySelector("#displayScreen").hidden = !displayMode;
+    document.querySelector("#eventName").value = state.eventName;
+    document.querySelector("#eventSubtitle").value = state.subtitle;
+    document.querySelector("#showWaiting").checked = state.showWaiting;
+    viewTitles.live = [state.eventName, state.subtitle];
+    if (displayMode) {
+      document.title = state.eventName.replace(/\s+Desk$/i, "");
+    }
     renderGrid();
     renderQueues();
     renderHistory();
+    renderDisplay();
   </script>
 </body>
 </html>
