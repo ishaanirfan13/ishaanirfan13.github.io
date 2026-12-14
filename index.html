@@ -1176,7 +1176,8 @@
   <script>
     const urlParams = new URLSearchParams(window.location.search);
     const displayMode = urlParams.has("display");
-    let syncEndpoint = urlParams.get("sync") || localStorage.getItem("mehndiSyncEndpoint") || "";
+    let syncEndpoint = urlParams.get("sync") || localStorage.getItem("mehndiSyncEndpoint") ||
+      "https://script.google.com/macros/s/AKfycbxhAz9gowUDdcQDQyx25aqDkBu3d8laS8HKUFq4c5ZB4GWg_m5Xe1-no6ngT25e7Df7/exec";
     const state = {
       mode: "kids",
       selected: 1,
