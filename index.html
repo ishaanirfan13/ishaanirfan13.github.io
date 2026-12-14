@@ -521,6 +521,22 @@
       font-size: 13px;
     }
     .setting-input:focus { outline: 2px solid #c99449; outline-offset: 2px; }
+    .sync-controls { width: min(440px, 62%); display: flex; gap: 8px; }
+    .sync-controls .setting-input { width: 100%; min-width: 0; }
+    .sync-button {
+      min-height: 40px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 9px;
+      background: #315b47;
+      color: white;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sync-button:hover { background: #244735; }
     .switch {
       width: 44px;
       height: 26px;
@@ -1011,8 +1027,8 @@
           <p id="pageSubtitle">Saturday, 13 December · Live floor display</p>
         </div>
         <div class="top-actions">
-          <div class="live-pill"><span class="live-dot"></span><span>No sync between screens</span></div>
-          <a class="display-link" href="?display=1" target="_blank" rel="noopener">Open TV display ↗</a>
+          <div class="live-pill"><span class="live-dot"></span><span id="syncStatus">Sync not set up</span></div>
+          <a class="display-link" id="displayLink" href="?display=1" target="_blank" rel="noopener">Open TV display ↗</a>
           <div class="avatar">SN</div>
         </div>
       </header>
@@ -1083,8 +1099,18 @@
 
         <section class="section-view" data-page="settings" hidden>
           <h2 class="section-heading">Display settings</h2>
-          <p class="section-description">Personalize the event desk. The TV display is a separate, static screen; calls here do not update it.</p>
+          <p class="section-description">Personalize the event desk and connect the TV display using a Google Apps Script web app.</p>
           <div class="settings-list">
+            <div class="setting-card">
+              <div>
+                <label for="syncEndpoint">Google Apps Script URL</label>
+                <span class="setting-help">Paste the deployed web app URL. Save it here, then open the TV link so both screens share this queue.</span>
+              </div>
+              <div class="sync-controls">
+                <input class="setting-input" id="syncEndpoint" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" />
+                <button class="sync-button" id="saveSync" type="button">Save &amp; connect</button>
+              </div>
+            </div>
             <div class="setting-card">
               <div>
                 <label for="eventName">Event name</label>
@@ -1122,7 +1148,7 @@
   <main class="display-screen" id="displayScreen" hidden>
     <div class="display-garland" aria-hidden="true"></div>
     <header class="display-header">
-      <div class="display-live"><span class="live-dot"></span>Static display · no sync</div>
+      <div class="display-live"><span class="live-dot"></span>Live display</div>
       <p class="display-kicker">A joyful celebration</p>
       <h1 id="displayTitle">Mehndi Night</h1>
       <p id="displaySubtitle">Please come to the front desk when your token is called</p>
@@ -1148,7 +1174,9 @@
   </main>
 
   <script>
-    const displayMode = new URLSearchParams(window.location.search).has("display");
+    const urlParams = new URLSearchParams(window.location.search);
+    const displayMode = urlParams.has("display");
+    let syncEndpoint = urlParams.get("sync") || localStorage.getItem("mehndiSyncEndpoint") || "";
     const state = {
       mode: "kids",
       selected: 1,
@@ -1178,6 +1206,10 @@
     const pageTitle = document.querySelector("#pageTitle");
     const pageSubtitle = document.querySelector("#pageSubtitle");
     const servedCount = document.querySelector("#servedCount");
+    const syncStatus = document.querySelector("#syncStatus");
+    const syncEndpointInput = document.querySelector("#syncEndpoint");
+    let syncSaveTimer;
+    let syncPollTimer;
     const viewTitles = {
       live: [state.eventName, state.subtitle],
       history: ["Call history", "Mehndi Night · Session activity"],
@@ -1209,6 +1241,198 @@
           numbers.appendChild(token);
         });
       });
+    }
+
+    function updateDisplayLink() {
+      const link = document.querySelector("#displayLink");
+      const displayUrl = new URL(window.location.href);
+      displayUrl.search = "";
+      displayUrl.searchParams.set("display", "1");
+      if (syncEndpoint) displayUrl.searchParams.set("sync", syncEndpoint);
+      link.href = displayUrl.href;
+    }
+
+    function setSyncStatus(message) {
+      if (syncStatus) syncStatus.textContent = message;
+    }
+
+    function getSharedState() {
+      return {
+        queues: state.queues,
+        calls: state.calls.map((call) => ({
+          mode: call.mode,
+          number: call.number,
+          calledAt: call.calledAt.toISOString()
+        })),
+        served: state.served,
+        eventName: state.eventName,
+        subtitle: state.subtitle,
+        showWaiting: state.showWaiting
+      };
+    }
+
+    function applySharedState(shared) {
+      if (!shared || !shared.queues || !Array.isArray(shared.calls)) return false;
+      const validModes = GROUPS.map((group) => group.key);
+      if (!validModes.every((mode) =>
+        Array.isArray(shared.queues[mode]) &&
+        shared.queues[mode].every((number) => Number.isInteger(number) && number >= 1 && number <= 50)
+      )) return false;
+      if (!shared.calls.every((call) =>
+        call && validModes.includes(call.mode) && Number.isInteger(call.number) &&
+        call.number >= 1 && call.number <= 50 && !Number.isNaN(Date.parse(call.calledAt))
+      )) return false;
+
+      GROUPS.forEach((group) => {
+        state.queues[group.key] = [...new Set(shared.queues[group.key])];
+      });
+      state.calls = shared.calls.map((call) => ({
+        mode: call.mode,
+        number: call.number,
+        calledAt: new Date(call.calledAt)
+      }));
+      state.history = [...state.calls].reverse();
+      state.served = Number.isInteger(shared.served) && shared.served >= 0 ? shared.served : 0;
+      state.eventName = typeof shared.eventName === "string" && shared.eventName.trim()
+        ? shared.eventName.slice(0, 48)
+        : "Mehndi Night Desk";
+      state.subtitle = typeof shared.subtitle === "string" && shared.subtitle.trim()
+        ? shared.subtitle.slice(0, 72)
+        : "Saturday, 13 December · Live floor display";
+      state.showWaiting = shared.showWaiting !== false;
+      viewTitles.live = [state.eventName, state.subtitle];
+      if (!displayMode) {
+        document.querySelector("#eventName").value = state.eventName;
+        document.querySelector("#eventSubtitle").value = state.subtitle;
+        document.querySelector("#showWaiting").checked = state.showWaiting;
+        if (state.page === "live") {
+          pageTitle.textContent = state.eventName;
+          pageSubtitle.textContent = state.subtitle;
+        }
+      } else {
+        document.title = state.eventName.replace(/\s+Desk$/i, "");
+      }
+      renderQueues();
+      renderHistory();
+      renderGrid();
+      renderDisplay();
+      return true;
+    }
+
+    function readRemoteState() {
+      return new Promise((resolve, reject) => {
+        const callbackName = `mehndiSync_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        const script = document.createElement("script");
+        const endpoint = new URL(syncEndpoint);
+        endpoint.searchParams.set("callback", callbackName);
+        endpoint.searchParams.set("_", String(Date.now()));
+        const cleanup = () => {
+          delete window[callbackName];
+          script.remove();
+          clearTimeout(timeout);
+        };
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("Sync request timed out"));
+        }, 12000);
+        window[callbackName] = (response) => {
+          cleanup();
+          if (!response || response.ok !== true) {
+            reject(new Error("Sync endpoint returned an invalid response"));
+            return;
+          }
+          resolve(response);
+        };
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("Could not reach the sync endpoint"));
+        };
+        script.src = endpoint.href;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function writeRemoteState() {
+      if (!syncEndpoint || displayMode) return false;
+      const current = getSharedState();
+      const expected = { ...current, calls: current.calls.slice(0, 60) };
+      const body = new URLSearchParams({ payload: JSON.stringify(current) });
+      try {
+        await fetch(syncEndpoint, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body
+        });
+        const response = await readRemoteState();
+        if (JSON.stringify(response.state) !== JSON.stringify(expected)) {
+          throw new Error("The shared queue did not save the latest update");
+        }
+        setSyncStatus("Connected · live updates");
+        return true;
+      } catch {
+        setSyncStatus("Sync failed · check deployment URL");
+        return false;
+      }
+    }
+
+    function scheduleRemoteWrite() {
+      if (!syncEndpoint || displayMode) return;
+      clearTimeout(syncSaveTimer);
+      setSyncStatus("Saving queue…");
+      syncSaveTimer = setTimeout(writeRemoteState, 250);
+    }
+
+    async function connectSync() {
+      if (!syncEndpoint) {
+        setSyncStatus("Paste the Apps Script URL in Settings");
+        return;
+      }
+      try {
+        setSyncStatus("Connecting…");
+        const response = await readRemoteState();
+        if (response.state) {
+          if (!applySharedState(response.state)) throw new Error("Stored queue data is invalid");
+        } else if (!displayMode) {
+          if (!await writeRemoteState()) throw new Error("Could not initialize shared queue");
+        } else {
+          setSyncStatus("Waiting for laptop queue…");
+        }
+        if (response.state) setSyncStatus("Connected · live updates");
+        clearInterval(syncPollTimer);
+        if (displayMode) {
+          syncPollTimer = setInterval(async () => {
+            try {
+              const latest = await readRemoteState();
+              if (latest.state) applySharedState(latest.state);
+            } catch {
+              // Keep the last displayed queue during a temporary connection drop.
+            }
+          }, 2000);
+        }
+      } catch {
+        setSyncStatus("Could not connect · check deployment URL");
+      }
+    }
+
+    function saveSyncEndpoint() {
+      const value = syncEndpointInput.value.trim();
+      let parsed;
+      try {
+        parsed = new URL(value);
+      } catch {
+        setSyncStatus("Enter a valid Apps Script web app URL");
+        return;
+      }
+      if (parsed.protocol !== "https:" || parsed.hostname !== "script.google.com" ||
+          !parsed.pathname.includes("/macros/s/") || !parsed.pathname.endsWith("/exec")) {
+        setSyncStatus("Use the deployed script.google.com /exec URL");
+        return;
+      }
+      syncEndpoint = parsed.href;
+      localStorage.setItem("mehndiSyncEndpoint", syncEndpoint);
+      updateDisplayLink();
+      connectSync();
     }
 
     function showView(name) {
@@ -1335,6 +1559,7 @@
         renderQueues();
         renderHistory();
         renderGrid();
+        scheduleRemoteWrite();
       }
     });
 
@@ -1351,6 +1576,7 @@
       renderHistory();
       renderGrid();
       renderDisplay();
+      scheduleRemoteWrite();
     });
 
     document.querySelector("#eventName").addEventListener("input", (event) => {
@@ -1358,6 +1584,7 @@
       viewTitles.live[0] = state.eventName;
       if (state.page === "live") pageTitle.textContent = state.eventName;
       renderDisplay();
+      scheduleRemoteWrite();
     });
 
     document.querySelector("#eventSubtitle").addEventListener("input", (event) => {
@@ -1365,11 +1592,13 @@
       viewTitles.live[1] = state.subtitle;
       if (state.page === "live") pageSubtitle.textContent = viewTitles.live[1];
       renderDisplay();
+      scheduleRemoteWrite();
     });
 
     document.querySelector("#showWaiting").addEventListener("change", (event) => {
       state.showWaiting = event.target.checked;
       renderQueues();
+      scheduleRemoteWrite();
     });
 
     document.querySelector("#resetQueue").addEventListener("click", () => {
@@ -1384,10 +1613,13 @@
       renderHistory();
       renderGrid();
       renderDisplay();
+      scheduleRemoteWrite();
     });
 
     document.querySelector(".app").hidden = displayMode;
     document.querySelector("#displayScreen").hidden = !displayMode;
+    document.querySelector("#saveSync").addEventListener("click", saveSyncEndpoint);
+    if (syncEndpointInput) syncEndpointInput.value = syncEndpoint;
     document.querySelector("#eventName").value = state.eventName;
     document.querySelector("#eventSubtitle").value = state.subtitle;
     document.querySelector("#showWaiting").checked = state.showWaiting;
@@ -1399,6 +1631,8 @@
     renderQueues();
     renderHistory();
     renderDisplay();
+    updateDisplayLink();
+    if (syncEndpoint) connectSync();
   </script>
 </body>
 </html>
